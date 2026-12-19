@@ -7,10 +7,17 @@ export default defineConfig({
   plugins: [react()],
   publicDir: false,
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./', import.meta.url)),
+  alias: [
+    {
+      find: /^(\.\.?\/)+([^/]+\/)+([^/]+)$/,
+      replacement: fileURLToPath(new URL('./$3', import.meta.url)),
     },
-  },
+    {
+      find: '@',
+      replacement: fileURLToPath(new URL('./', import.meta.url)),
+    },
+  ],
+},
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
