@@ -1,24 +1,25 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { fileURLToPath, URL } from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs';
 
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  publicDir: false,
-  resolve: {
-  alias: [
-    {
-      find: /^(\.\.?\/)+([^/]+\/)+([^/]+)$/,
-      replacement: fileURLToPath(new URL('./$3', import.meta.url)),
-    },
-    {
-      find: '@',
-      replacement: fileURLToPath(new URL('./', import.meta.url)),
-    },
-  ],
-},
-  optimizeDeps: {
-    exclude: ['lucide-react'],
+const flatRootPlugin = {
+  name: 'flat-root-resolver',
+  resolveId(source: string) {
+    if (source.startsWith('./') || source.startsWith('../') || source.startsWith('@/')) {
+      const base = path.basename(source);
+      for (const ext of ['', '.tsx', '.ts', '.jsx', '.js', '.css']) {
+        const candidate = path.resolve(process.cwd(), base + ext);
+        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+          return candidate;
+        }
+      }
+    }
+    return null;
   },
+};
+
+export default defineConfig({
+  plugins: [flatRootPlugin, react()],
+  publicDir: false,
 });
