@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const flatRootPlugin = {
   name: 'flat-root-resolver',
   resolveId(source: string) {
-    if (source.startsWith('./') || source.startsWith('../') || source.startsWith('@/')) {
+   if ( !source.endsWith('.css') && ( source.startsWith('./') || source.startsWith('../') || source.startsWith('@/') )) {
       const base = path.basename(source);
       for (const ext of ['', '.tsx', '.ts', '.jsx', '.js', '.css']) {
         const candidate = path.resolve(process.cwd(), base + ext);
